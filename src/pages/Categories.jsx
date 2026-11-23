@@ -1,0 +1,65 @@
+
+import { Link } from "react-router-dom";
+import useProducts from "../hooks/useProducts";
+
+function Categories() {
+  const { categories, loading, error } = useProducts();
+
+  return (
+    <main className="max-w-7xl mx-auto px-6 py-10">
+
+      <section className="mb-8">
+        <p className="text-sm text-brown font-semibold uppercase tracking-widest mb-2">
+          Explore our collection
+        </p>
+
+        <h1 className="text-3xl md:text-4xl font-bold">
+          Product Categories
+        </h1>
+
+        <p className="text-brown mt-2">
+          Choose a category to discover available products.
+        </p>
+      </section>
+
+      {loading && (
+        <p className="text-center py-16 text-brown">
+          Loading categories...
+        </p>
+      )}
+
+      {error && (
+        <p className="text-center py-16 text-red-600">
+          {error}
+        </p>
+      )}
+
+      {!loading && !error && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+          {categories.map((category) => (
+            <Link
+              key={category.slug}
+              to={`/products?category=${encodeURIComponent(category.slug)}`}
+              className="bg-cream rounded-2xl p-8 border border-light-brown/40 hover:shadow-md hover:border-brown transition"
+            >
+              <div className="text-3xl mb-4">🛍️</div>
+
+              <h2 className="text-xl font-bold mb-2">
+                {category.name}
+              </h2>
+
+              <p className="text-brown text-sm">
+                Explore this category →
+              </p>
+            </Link>
+          ))}
+
+        </div>
+      )}
+
+    </main>
+  );
+}
+
+export default Categories;

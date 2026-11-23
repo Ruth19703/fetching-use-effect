@@ -1,0 +1,25 @@
+
+@import "tailwindcss";
+
+@theme {
+  --color-beige: #F3E9DC;
+  --color-cream: #FFFCF8;
+  --color-sand: #E9D8C5;
+  --color-brown: #8B6246;
+  --color-dark-brown: #493326;
+  --color-light-brown: #D8BFA5;
+  --color-sage: #A3B18A;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
