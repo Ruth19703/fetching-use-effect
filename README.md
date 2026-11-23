@@ -1,19 +1,76 @@
-# React + Vite
+# NOVA Products Explorer
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+NOVA is a simple product exploration web application built with React. It allows users to browse products, search for specific items, and explore different product categories.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- View products from DummyJSON API.
+- Search for products by name.
+- Filter products by category.
+- Browse available product categories.
+- Navigate between pages using React Router.
+- Responsive user interface.
 
-## React Compiler
+## Technologies Used
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- React
+- JavaScript
+- Tailwind CSS
+- React Router DOM
+- Vite
+- DummyJSON API
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## Project Structure
 
-## Expanding the ESLint configuration
+```text
+src/
+├── api/
+│   └── productApi.js
+├── components/
+│   ├── Navbar.jsx
+│   ├── Footer.jsx
+│   ├── ProductCard.jsx
+│   └── SearchBar.jsx
+├── hooks/
+│   └── useProducts.js
+├── pages/
+│   ├── Home.jsx
+│   ├── Products.jsx
+│   └── Categories.jsx
+├── App.jsx
+├── main.jsx
+└── index.css
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Installation and Setup
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/Ruth19703/fetching-use-effect.git
+```
+
+2. Open the project folder:
+
+```bash
+cd fetching-use-effect
+```
+
+3. Install dependencies:
+
+```bash
+npm install
+```
+
+4. Start the development server:
+
+```bash
+npm run dev
+```
+
+5. Open the local URL provided by Vite in your browser.
+
+## API
+
+This project uses the [DummyJSON API](https://dummyjson.com/products) to retrieve product information and categories.
+
