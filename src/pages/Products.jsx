@@ -8,21 +8,18 @@ import SearchBar from "../components/SearchBar";
 
 import {
   fetchCategories,
-  createProduct,
   deleteProduct,
 } from "../api/products";
 
 function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // URL state
   const selectedCategory = searchParams.get("category") || "";
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
 
   const limit = 12;
   const skip = (page - 1) * limit;
 
-  // Product fetching
   const {
     products,
     total,
@@ -38,24 +35,15 @@ function Products() {
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
 
-  // Add product form
-  const [title, setTitle] = useState("");
-  const [price, setPrice] = useState("");
-  const [category, setCategory] = useState("");
-  const [adding, setAdding] = useState(false);
-
-  // Delete state
   const [deletingId, setDeletingId] = useState(null);
-
   const [actionError, setActionError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  // Keep displayed products synchronized with fetched products
   useEffect(() => {
     setDisplayProducts(products);
   }, [products]);
 
-  // Fetch categories
+  // Fetch categories for the product filter
   useEffect(() => {
     const controller = new AbortController();
 
@@ -78,7 +66,6 @@ function Products() {
     return () => controller.abort();
   }, []);
 
-  // Update URL when category changes
   function handleCategoryChange(value) {
     const params = new URLSearchParams(searchParams);
 
@@ -92,49 +79,11 @@ function Products() {
     setSearchParams(params);
   }
 
-  // Update URL when page changes
   function handlePageChange(newPage) {
     const params = new URLSearchParams(searchParams);
 
     params.set("page", String(newPage));
     setSearchParams(params);
-  }
-
-  // Add product from form submission
-  async function handleAddProduct(e) {
-    e.preventDefault();
-
-    if (!title.trim() || !price || Number(price) <= 0) {
-      setActionError("Please enter a product name and a valid price.");
-      return;
-    }
-
-    setAdding(true);
-    setActionError("");
-    setSuccessMessage("");
-
-    try {
-      const newProduct = await createProduct({
-        title: title.trim(),
-        price: Number(price),
-        category: category || "beauty",
-      });
-
-      setDisplayProducts((previousProducts) => [
-        newProduct,
-        ...previousProducts,
-      ]);
-
-      setTitle("");
-      setPrice("");
-      setCategory("");
-
-      setSuccessMessage("Product added successfully!");
-    } catch (err) {
-      setActionError(err.message || "Failed to add product.");
-    } finally {
-      setAdding(false);
-    }
   }
 
   // Optimistic delete with rollback
@@ -162,7 +111,6 @@ function Products() {
     }
   }
 
-  // Search within the currently loaded products
   const filteredProducts = displayProducts.filter((product) =>
     product.title.toLowerCase().includes(search.toLowerCase())
   );
@@ -171,7 +119,6 @@ function Products() {
 
   return (
     <main className="max-w-7xl mx-auto px-6 py-10">
-      {/* PAGE INTRODUCTION */}
       <section className="mb-8">
         <p className="text-sm text-brown font-semibold uppercase tracking-widest mb-2">
           Discover our collection
@@ -186,59 +133,6 @@ function Products() {
         </p>
       </section>
 
-      {/* ADD PRODUCT FORM */}
-      <section className="bg-cream rounded-3xl p-6 md:p-8 border border-light-brown/30 mb-8">
-        <h2 className="text-xl font-bold mb-5">Add a New Product</h2>
-
-        <form
-          onSubmit={handleAddProduct}
-          className="grid md:grid-cols-3 gap-4"
-        >
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Product name"
-            required
-            className="bg-beige/60 border border-light-brown rounded-xl px-4 py-3 outline-none"
-          />
-
-          <input
-            type="number"
-            min="0.01"
-            step="0.01"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            placeholder="Price"
-            required
-            className="bg-beige/60 border border-light-brown rounded-xl px-4 py-3 outline-none"
-          />
-
-          <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="bg-beige/60 border border-light-brown rounded-xl px-4 py-3 outline-none"
-          >
-            <option value="">Choose category</option>
-
-            {categories.map((item) => (
-              <option key={item} value={item}>
-                {item.replaceAll("-", " ")}
-              </option>
-            ))}
-          </select>
-
-          <button
-            type="submit"
-            disabled={adding}
-            className="md:col-span-3 bg-dark-brown text-cream py-3 rounded-xl font-semibold hover:bg-brown transition disabled:opacity-50"
-          >
-            {adding ? "Adding Product..." : "Add Product"}
-          </button>
-        </form>
-      </section>
-
-      {/* PRODUCTS SECTION */}
       <section className="bg-cream rounded-3xl p-6 md:p-8 border border-light-brown/30">
         <SearchBar
           search={search}
@@ -299,7 +193,6 @@ function Products() {
           </div>
         )}
 
-        {/* PAGINATION */}
         {!loading && !error && (
           <div className="flex justify-center items-center gap-5 mt-10">
             <button
