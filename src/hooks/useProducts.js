@@ -1,41 +1,63 @@
 
 import { useState, useEffect } from "react";
-import { getProducts, getCategories } from "../api/productApi";
+import {
+  fetchProducts,
+  fetchProductsByCategory,
+} from "../api/products";
 
-function useProducts() {
+function useProducts({
+  category = "",
+  limit = 12,
+  skip = 0,
+} = {}) {
   const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    async function loadData() {
+    const controller = new AbortController();
+
+    async function loadProducts() {
+      setLoading(true);
+      setError("");
+
       try {
-        setLoading(true);
-        setError("");
+        const response = category
+          ? await fetchProductsByCategory(category, {
+              limit,
+              skip,
+              signal: controller.signal,
+            })
+          : await fetchProducts({
+              limit,
+              skip,
+              signal: controller.signal,
+            });
 
-        const [productData, categoryData] = await Promise.all([
-          getProducts(),
-          getCategories()
-        ]);
-
-        setProducts(productData);
-        setCategories(categoryData);
+        setProducts(response.products);
+        setTotal(response.total);
       } catch (err) {
-        setError(err.message);
+        if (err.code === "ERR_CANCELED") return;
+
+        setError(err.message || "Failed to load products.");
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
-    loadData();
-  }, []);
+    loadProducts();
+
+    return () => controller.abort();
+  }, [category, limit, skip]);
 
   return {
     products,
-    categories,
+    total,
     loading,
-    error
+    error,
   };
 }
 
