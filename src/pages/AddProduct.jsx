@@ -41,13 +41,15 @@ function AddProduct() {
     setError("");
 
     try {
-      await createProduct({
+      const newProduct = await createProduct({
         title: title.trim(),
         price: Number(price),
         category,
       });
 
-      navigate("/products");
+      navigate("/products", {
+        state: { newProduct },
+      });
     } catch (err) {
       setError(err.message || "Failed to add product.");
     } finally {
@@ -62,7 +64,9 @@ function AddProduct() {
           Expand your collection
         </p>
 
-        <h1 className="text-3xl font-bold mb-2">Add New Product</h1>
+        <h1 className="text-3xl font-bold mb-2">
+          Add New Product
+        </h1>
 
         <p className="text-brown mb-8">
           Enter the details below to add a product.
@@ -79,6 +83,7 @@ function AddProduct() {
             <label className="block font-semibold mb-2">
               Product Name
             </label>
+
             <input
               type="text"
               value={title}
@@ -93,6 +98,7 @@ function AddProduct() {
             <label className="block font-semibold mb-2">
               Price
             </label>
+
             <input
               type="number"
               min="0.01"
@@ -109,6 +115,7 @@ function AddProduct() {
             <label className="block font-semibold mb-2">
               Category
             </label>
+
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
@@ -116,6 +123,7 @@ function AddProduct() {
               className="w-full bg-beige/60 border border-light-brown rounded-xl px-4 py-3 outline-none"
             >
               <option value="">Select a category</option>
+
               {categories.map((item) => (
                 <option key={item} value={item}>
                   {item.replaceAll("-", " ")}
