@@ -4,11 +4,10 @@ function SearchBar({
   setSearch,
   categories,
   selectedCategory,
-  setSelectedCategory
+  setSelectedCategory,
 }) {
   return (
     <div className="flex flex-col md:flex-row gap-4 mb-8">
-
       <div className="flex-1">
         <input
           type="text"
@@ -27,12 +26,11 @@ function SearchBar({
         <option value="">All Categories</option>
 
         {categories.map((category) => (
-          <option key={category.slug} value={category.slug}>
-            {category.name}
+          <option key={category} value={category}>
+            {category.replaceAll("-", " ")}
           </option>
         ))}
       </select>
-
     </div>
   );
 }
