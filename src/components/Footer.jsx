@@ -8,9 +8,6 @@ function Footer() {
 
       <p>Discover more. Explore better.</p>
 
-      <p className="mt-3">
-        Built with React, Tailwind CSS and DummyJSON API.
-      </p>
     </footer>
   );
 }
