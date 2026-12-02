@@ -1,6 +1,10 @@
 
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import {
+  useSearchParams,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 
 import useProducts from "../hooks/useProducts";
 import ProductCard from "../components/ProductCard";
@@ -13,13 +17,19 @@ import {
 
 function Products() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
 
+  const pendingProduct = useRef(null);
+
+  // URL state
   const selectedCategory = searchParams.get("category") || "";
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
 
   const limit = 12;
   const skip = (page - 1) * limit;
 
+  // Fetch products
   const {
     products,
     total,
@@ -35,15 +45,54 @@ function Products() {
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
 
+  // Delete state
   const [deletingId, setDeletingId] = useState(null);
   const [actionError, setActionError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
+  // Receive the newly created product from AddProduct page
   useEffect(() => {
-    setDisplayProducts(products);
-  }, [products]);
+    const newProduct = location.state?.newProduct;
 
-  // Fetch categories for the product filter
+    if (newProduct) {
+      pendingProduct.current = newProduct;
+
+      navigate(
+        `${location.pathname}${location.search}`,
+        {
+          replace: true,
+          state: null,
+        }
+      );
+    }
+  }, [
+    location.state,
+    location.pathname,
+    location.search,
+    navigate,
+  ]);
+
+  // Synchronize fetched products and include the new product
+  useEffect(() => {
+    if (loading) return;
+
+    const newProduct = pendingProduct.current;
+
+    if (newProduct) {
+      setDisplayProducts([
+        newProduct,
+        ...products.filter(
+          (product) => product.id !== newProduct.id
+        ),
+      ]);
+
+      pendingProduct.current = null;
+    } else {
+      setDisplayProducts(products);
+    }
+  }, [products, loading]);
+
+  // Fetch categories for the filter
   useEffect(() => {
     const controller = new AbortController();
 
@@ -56,7 +105,9 @@ function Products() {
         setCategories(data);
       } catch (err) {
         if (err.code !== "ERR_CANCELED") {
-          setActionError(err.message || "Failed to load categories.");
+          setActionError(
+            err.message || "Failed to load categories."
+          );
         }
       }
     }
@@ -66,6 +117,7 @@ function Products() {
     return () => controller.abort();
   }, []);
 
+  // Update URL when category changes
   function handleCategoryChange(value) {
     const params = new URLSearchParams(searchParams);
 
@@ -79,6 +131,7 @@ function Products() {
     setSearchParams(params);
   }
 
+  // Update URL when page changes
   function handlePageChange(newPage) {
     const params = new URLSearchParams(searchParams);
 
@@ -91,7 +144,9 @@ function Products() {
     const previousProducts = displayProducts;
 
     setDisplayProducts((currentProducts) =>
-      currentProducts.filter((product) => product.id !== id)
+      currentProducts.filter(
+        (product) => product.id !== id
+      )
     );
 
     setDeletingId(id);
@@ -103,14 +158,17 @@ function Products() {
       setSuccessMessage("Product deleted successfully!");
     } catch (err) {
       setDisplayProducts(previousProducts);
+
       setActionError(
-        err.message || "Failed to delete product. The product was restored."
+        err.message ||
+          "Failed to delete product. The product was restored."
       );
     } finally {
       setDeletingId(null);
     }
   }
 
+  // Search products
   const filteredProducts = displayProducts.filter((product) =>
     product.title.toLowerCase().includes(search.toLowerCase())
   );
@@ -119,6 +177,7 @@ function Products() {
 
   return (
     <main className="max-w-7xl mx-auto px-6 py-10">
+      {/* PAGE INTRODUCTION */}
       <section className="mb-8">
         <p className="text-sm text-brown font-semibold uppercase tracking-widest mb-2">
           Discover our collection
@@ -133,6 +192,7 @@ function Products() {
         </p>
       </section>
 
+      {/* PRODUCTS SECTION */}
       <section className="bg-cream rounded-3xl p-6 md:p-8 border border-light-brown/30">
         <SearchBar
           search={search}
@@ -193,6 +253,7 @@ function Products() {
           </div>
         )}
 
+        {/* PAGINATION */}
         {!loading && !error && (
           <div className="flex justify-center items-center gap-5 mt-10">
             <button
